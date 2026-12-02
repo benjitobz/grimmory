@@ -108,10 +108,11 @@ export class ShelfAssignerComponent {
   }
 
   private getIdsToUnAssign(book: Book, idsToAssign: Set<number | undefined>): Set<number> {
+    const ownedShelfIds = new Set(this.shelves().map(shelf => shelf.id));
     const idsToUnassign = new Set<number>();
     book.shelves?.forEach(shelf => {
-      if (!idsToAssign.has(shelf.id)) {
-        idsToUnassign.add(shelf.id!);
+      if (shelf.id !== undefined && ownedShelfIds.has(shelf.id) && !idsToAssign.has(shelf.id)) {
+        idsToUnassign.add(shelf.id);
       }
     });
     return idsToUnassign;

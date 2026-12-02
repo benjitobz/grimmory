@@ -277,4 +277,25 @@ describe('ShelfAssignerComponent', () => {
     });
     expect(dialogRef.close).toHaveBeenCalledWith({assigned: false});
   });
+
+  it('does not unassign public shelves owned by other users during single-book updates', () => {
+    const personal = createShelf({id: 17, name: 'Kobo', userId: 7});
+    const publicForeign = createShelf({id: 18, name: 'ABS Synced', userId: 2, publicShelf: true});
+    const {component, updateBookShelves} = createHarness({
+      book: createBook({
+        id: 44,
+        shelves: [publicForeign],
+      }),
+      shelves: [personal, publicForeign],
+    });
+
+    component.selectedShelves = [personal];
+    component.updateBooksShelves();
+
+    expect(updateBookShelves).toHaveBeenCalledWith(
+      new Set([44]),
+      new Set([17]),
+      new Set(),
+    );
+  });
 });
